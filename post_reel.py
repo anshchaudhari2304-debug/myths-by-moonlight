@@ -1,7 +1,7 @@
 import os, csv, sys, time, datetime, json, urllib.request, urllib.parse
 IG_ID = os.environ["IG_USER_ID"]; TOKEN = os.environ["IG_TOKEN"]
 REPO = os.environ.get("GITHUB_REPOSITORY", "anshchaudhari2304-debug/myths-by-moonlight")
-API = "https://graph.instagram.com/v21.0"
+API = "https://graph.facebook.com/v21.0"
 def call(url, data=None):
     d = urllib.parse.urlencode(data).encode() if data else None
     with urllib.request.urlopen(urllib.request.Request(url, data=d)) as r:
