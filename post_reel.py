@@ -8,7 +8,8 @@ def call(url, data=None):
         return json.load(r)
 ist = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
 today = os.environ.get("POST_DATE", ist.strftime("%Y-%m-%d"))
-rows = [r for r in csv.DictReader(open("reels/schedule.csv", encoding="utf-8")) if r["date"] == today and r.get("approved", "").lower() == "yes"]
+done = set(open("posted.txt").read().split("\n")) if os.path.exists("posted.txt") else set()
+rows = [r for r in csv.DictReader(open("reels/schedule.csv", encoding="utf-8")) if r["date"] == today and r.get("approved", "").lower() == "yes" and (today + "|" + r["file"]) not in done]
 if not rows: print("Aaj koi approved reel nahi:", today); sys.exit(0)
 for r in rows:
     url = f"https://raw.githubusercontent.com/{REPO}/main/reels/{r['file']}"
@@ -21,3 +22,4 @@ for r in rows:
         time.sleep(15)
     p = call(f"{API}/{IG_ID}/media_publish", {"creation_id": cid, "access_token": TOKEN})
     print("Posted", r["file"], p)
+    open("posted.txt", "a").write(today + "|" + r["file"] + "\n")

@@ -3,12 +3,27 @@ on:
   schedule:
     - cron: "30 1 * * *"   # 07:00 AM IST
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   post:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            post_reel.py
+            posted.txt
+            reels/schedule.csv
+          sparse-checkout-cone-mode: false
       - run: python3 post_reel.py
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      - name: Save posted log
+        if: always()
+        run: |
+          if [ -f posted.txt ]; then
+            git config user.name "Moonlight Bot"; git config user.email "bot@users.noreply.github.com"
+            git add posted.txt; git commit -m "posted log" || true; git pull --rebase -q || true; git push || true
+          fi
